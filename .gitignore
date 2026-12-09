@@ -1,0 +1,41 @@
+# ---------- frontend: Next.js dependencies & build output ----------
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/.pnp
+frontend/.pnp.*
+frontend/coverage/
+frontend/.vercel/
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+frontend/.env*
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.pnpm-debug.log*
+
+# ---------- server: Python / FastAPI virtual environments ----------
+server/venv/
+server/.venv/
+server/env/
+server/ENV/
+
+# ---------- server: Python bytecode & tool caches ----------
+server/__pycache__/
+server/**/__pycache__/
+server/**/*.py[cod]
+server/.pytest_cache/
+server/.mypy_cache/
+server/.ruff_cache/
+
+# ---------- server: pip cache (in case PIP_CACHE_DIR points here) ----------
+server/pip-cache/
+server/.pip-cache/
+server/pip_cache/
+
+# ---------- OS / editor noise ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
