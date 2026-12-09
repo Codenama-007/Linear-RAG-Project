@@ -78,15 +78,24 @@ Every design decision should keep Phase 2 easy. Never hard-code a model, endpoin
 
 ## Architecture
 
-Keep these layers separate:
+The project has two parts: a React-style frontend in `frontend/app/` and a Python backend in `server/`. The frontend handles UI only. All RAG logic, LLM calls, and authentication live in the server.
 
-1. **Ingestion:** validate, parse, chunk, embed, and store PDFs.
-2. **Retrieval:** embed the query, search the vector store, return ranked chunks with metadata.
-3. **Generation:** build the prompt from retrieved context and call the LLM.
-4. **Interface:** the UI. Calls into the services above and contains no RAG logic.
-5. **Providers:** adapters that implement the interfaces below.
+### Frontend (`frontend/app/`)
 
-Provider interfaces:
+- `chat/`: chat UI components.
+- `login/`: login UI components.
+- Root app file: routing and app shell.
+- The frontend calls the server's API. It must not call an LLM, embedding model, or vector store directly, and it must not contain chunking, retrieval, or prompt logic.
+
+### Server (`server/`)
+
+- `main.py`: entry point. Defines the API routes and wires the modules together. Contains no RAG logic beyond calling the other modules.
+- `auth.py`: authentication logic. Every route that touches documents or chat requires it.
+- `chunking.py`: PDF validation, per-page text extraction, and chunking. Preserves page numbers and file metadata.
+- `embeddings.py`: embedding generation through the `EmbeddingProvider` interface.
+- `LLM.py`: LLM calls through the `LLMProvider` interface, plus prompt assembly from `prompts/` templates.
+
+Provider interfaces (location to be decided during implementation):
 
 ```python
 class LLMProvider(Protocol):
@@ -96,28 +105,26 @@ class EmbeddingProvider(Protocol):
     def embed(self, texts: list[str]) -> list[list[float]]: ...
 ```
 
-Proposed layout (confirm before creating):
+Phase 2 cloud providers are new adapters behind these same interfaces. Changing provider must not require changes to `chunking.py`, `main.py`, or the frontend.
+
+### Layout
+
+Use exactly this layout. Do not create files or folders outside it without asking first.
 
 ```
-app/
-  main.py              # Streamlit entry point (UI only)
-  config.py            # Reads settings from environment variables by name
-  ingestion/
-  retrieval/
-  generation/
-  providers/
-    base.py            # Protocols
-    ollama.py          # Phase 1
-    sentence_transformers.py
-    # cloud adapters added in Phase 2
-prompts/               # Prompt templates as files, not inline strings
-tests/
-  fixtures/            # Small, synthetic, non-sensitive PDFs only
-docs/
-  decisions.md         # Architecture decision log
-data/                  # Gitignored runtime data
+project-root/
+├── frontend/
+│   └── app/
+│       ├── chat/          # Chat UI components
+│       ├── login/         # Login UI components
+│       └── app.*          # Root app file
+└── server/
+    ├── main.py            # Server entry point
+    ├── LLM.py             # LLM provider calls
+    ├── chunking.py        # PDF text chunking
+    ├── embeddings.py      # Embedding generation
+    └── auth.py            # Authentication logic
 ```
-
 ---
 
 ## RAG pipeline conventions
