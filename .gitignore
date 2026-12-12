@@ -34,6 +34,13 @@ server/pip-cache/
 server/.pip-cache/
 server/pip_cache/
 
+# ---------- environment variables (never commit) ----------
+.env
+.env.*
+
+# ---------- local data (uploads, extracted text, vector store) ----------
+/data/
+
 # ---------- OS / editor noise ----------
 .DS_Store
 Thumbs.db
